@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mouskhamb DIEYE – Flutter Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blue: #1A56FF;
+    --teal: #00C9B1;
+    --dark: #0A0F1E;
+    --card: #111827;
+    --muted: #6B7280;
+    --light: #F0F4FF;
+    --accent: #FFD166;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--dark);
+    color: #E8EEFF;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 4rem;
+    background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(26,86,255,0.15);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--teal);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2.5rem; }
+  .nav-links a {
+    color: #9CA3AF;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: #fff; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(26,86,255,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,201,177,0.08) 0%, transparent 70%);
+  }
+
+  .hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(26,86,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,86,255,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--teal);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid rgba(0,201,177,0.3);
+    border-radius: 2px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-tag::before { content: '●'; animation: pulse 2s infinite; }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-name span { color: var(--blue); }
+
+  .hero-title {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 2rem;
+    letter-spacing: 1px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #CBD5E1;
+    max-width: 560px;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.25s;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 0 30px rgba(26,86,255,0.4);
+  }
+  .btn-primary:hover {
+    background: #3B6FFF;
+    box-shadow: 0 0 50px rgba(26,86,255,0.6);
+    transform: translateY(-2px);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--teal);
+    border: 1px solid var(--teal);
+  }
+  .btn-outline:hover {
+    background: rgba(0,201,177,0.1);
+    transform: translateY(-2px);
+  }
+
+  .hero-float-badge {
+    position: absolute;
+    right: 4rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    z-index: 2;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+  .stat-pill {
+    background: rgba(17,24,39,0.9);
+    border: 1px solid rgba(26,86,255,0.25);
+    border-radius: 12px;
+    padding: 1.2rem 1.8rem;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    min-width: 140px;
+  }
+  .stat-pill .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-pill .label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+  }
+  .section-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--blue);
+    letter-spacing: 2px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  /* SKILLS */
+  .skills-section { background: rgba(17,24,39,0.5); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--teal));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .skill-card:hover { transform: translateY(-4px); border-color: rgba(26,86,255,0.3); }
+  .skill-card:hover::before { opacity: 1; }
+
+  .skill-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+  .skill-name {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: #E8EEFF;
+  }
+  .skill-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.2rem 0.6rem;
+    background: rgba(26,86,255,0.12);
+    color: #7CB9FF;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 2rem;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+  .project-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .project-header {
+    padding: 2rem 2rem 1rem;
+    position: relative;
+  }
+  .project-tag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .project-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  .project-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .project-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.8rem;
+  }
+  .project-company {
+    font-size: 0.82rem;
+    color: var(--blue);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    letter-spacing: 0.5px;
+  }
+  .project-desc {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #9CA3AF;
+    padding: 0 2rem 1.5rem;
+  }
+  .project-highlights {
+    padding: 0 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .highlight {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    color: #CBD5E1;
+  }
+  .highlight::before {
+    content: '→';
+    color: var(--teal);
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .project-footer {
+    padding: 1rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .featured-badge {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    background: var(--accent);
+    color: #0A0F1E;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  /* TIMELINE */
+  .timeline-section { background: rgba(17,24,39,0.3); }
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--blue), var(--teal), transparent);
+  }
+  .timeline-item {
+    padding-left: 2.5rem;
+    padding-bottom: 3rem;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 6px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid var(--dark);
+    box-shadow: 0 0 10px rgba(26,86,255,0.5);
+  }
+  .timeline-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--teal);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .timeline-role {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+  .timeline-company {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+  .timeline-detail {
+    font-size: 0.85rem;
+    color: #9CA3AF;
+    line-height: 1.7;
+  }
+
+  /* CONTACT */
+  .contact-section {
+    background: linear-gradient(135deg, rgba(26,86,255,0.08) 0%, rgba(0,201,177,0.05) 100%);
+    text-align: center;
+  }
+  .contact-card {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid rgba(26,86,255,0.2);
+    border-radius: 20px;
+    padding: 3.5rem;
+  }
+  .contact-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+  .contact-card p {
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+  .contact-links {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: #9CA3AF;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .contact-link:hover { color: var(--teal); }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .hero-float-badge { display: none; }
+    section { padding: 4rem 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">MD · Portfolio</span>
+  <div class="nav-links">
+    <a href="#skills">Compétences</a>
+    <a href="#projects">Projets</a>
+    <a href="#experience">Parcours</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Disponible – Freelance</div>
+    <h1 class="hero-name">Mouskhamb<br /><span>DIEYE</span></h1>
+    <p class="hero-title">Flutter Developer · UI/UX Designer · Dakar, Sénégal</p>
+    <p class="hero-desc">
+      Plus de 3 ans à construire des applications mobiles qui font une vraie différence — 
+      des solutions bancaires sécurisées aux apps éducatives pour enfants. 
+      Je code avec soin, je design avec intention.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#projects">Voir mes projets</a>
+      <a class="btn btn-outline" href="#contact">Me contacter</a>
+    </div>
+  </div>
+
+  <div class="hero-float-badge">
+    <div class="stat-pill">
+      <div class="num">3+</div>
+      <div class="label">Années d'expérience</div>
+    </div>
+    <div class="stat-pill">
+      <div class="num">+30%</div>
+      <div class="label">Gain de performance</div>
+    </div>
+    <div class="stat-pill">
+      <div class="num">5</div>
+      <div class="label">Entreprises clientes</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="skills-section">
+  <div class="section-header">
+    <span class="section-number">01 —</span>
+    <h2 class="section-title">Compétences</h2>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">📱</div>
+      <div class="skill-name">Flutter / Dart</div>
+      <div class="skill-desc">Développement multiplateforme iOS & Android. Architecture robuste, widgets custom, animations fluides.</div>
+      <div class="skill-tags">
+        <span class="tag">Flutter</span>
+        <span class="tag">Dart</span>
+        <span class="tag">BLoC</span>
+        <span class="tag">Provider</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🎨</div>
+      <div class="skill-name">UI/UX Design</div>
+      <div class="skill-desc">Conception centrée utilisateur, ergonomie adaptée aux enfants, prototypage et design system.</div>
+      <div class="skill-tags">
+        <span class="tag">Figma</span>
+        <span class="tag">Design System</span>
+        <span class="tag">UX Research</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">☁️</div>
+      <div class="skill-name">Backend & Cloud</div>
+      <div class="skill-desc">Intégration d'APIs, gestion des données en temps réel, authentification et sécurité.</div>
+      <div class="skill-tags">
+        <span class="tag">Firebase</span>
+        <span class="tag">Supabase</span>
+        <span class="tag">Serverpod</span>
+        <span class="tag">Node.js</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">⚙️</div>
+      <div class="skill-name">Qualité & DevOps</div>
+      <div class="skill-desc">Tests unitaires et d'intégration, CI/CD, code review, standards multiplateformes.</div>
+      <div class="skill-tags">
+        <span class="tag">Testing</span>
+        <span class="tag">CI/CD</span>
+        <span class="tag">Git</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🐍</div>
+      <div class="skill-name">Python</div>
+      <div class="skill-desc">Scripting, automatisation et support backend en Python.</div>
+      <div class="skill-tags">
+        <span class="tag">Python</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🤝</div>
+      <div class="skill-name">Soft Skills</div>
+      <div class="skill-desc">Leadership, mentorat, communication. J'ai formé des équipes et porté des projets end-to-end.</div>
+      <div class="skill-tags">
+        <span class="tag">Leadership</span>
+        <span class="tag">Mentorat</span>
+        <span class="tag">Empathie</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <span class="section-number">02 —</span>
+    <h2 class="section-title">Projets Marquants</h2>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="featured-badge">⭐ Projet phare</div>
+        <div class="project-tag-row">
+          <span class="project-type">Éducation · Enfants</span>
+          <span class="project-year">2025</span>
+        </div>
+        <div class="project-title">App de lecture éducative pour enfants</div>
+        <div class="project-company">MAKEDA · Sénégal</div>
+      </div>
+      <p class="project-desc">
+        Conception et développement complet d'une application mobile éducative dédiée à l'apprentissage de la lecture chez les enfants. De la maquette à la publication en deux mois.
+      </p>
+      <div class="project-highlights">
+        <div class="highlight">UI/UX entièrement pensé pour les jeunes utilisateurs</div>
+        <div class="highlight">Jeux phonétiques et exercices interactifs</div>
+        <div class="highlight">Frontend + Backend développés en autonomie</div>
+        <div class="highlight">Livré en 2 mois, de la conception à la publication</div>
+      </div>
+      <div class="project-footer">
+        <span class="tag">Flutter</span>
+        <span class="tag">Dart</span>
+        <span class="tag">Firebase</span>
+        <span class="tag">UI/UX</span>
+        <span class="tag">Fullstack</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-tag-row">
+          <span class="project-type">Banque · Finance · Assurance</span>
+          <span class="project-year">2024 – Auj.</span>
+        </div>
+        <div class="project-title">Gestion sécurisée du courrier professionnel</div>
+        <div class="project-company">BluBox Link Courrier SARL · Dakar</div>
+      </div>
+      <p class="project-desc">
+        Applications mobiles pour la gestion physique sécurisée du courrier, adaptées aux exigences des secteurs bancaire, assurantiel, financier et public.
+      </p>
+      <div class="project-highlights">
+        <div class="highlight">Suivi en temps réel des envois et réceptions</div>
+        <div class="highlight">Sécurisation avancée des données sensibles</div>
+        <div class="highlight">Solutions sur-mesure pour clients institutionnels</div>
+      </div>
+      <div class="project-footer">
+        <span class="tag">Flutter</span>
+        <span class="tag">BLoC</span>
+        <span class="tag">Supabase</span>
+        <span class="tag">Sécurité</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-tag-row">
+          <span class="project-type">Performance · Optimisation</span>
+          <span class="project-year">2024</span>
+        </div>
+        <div class="project-title">Optimisation critique d'une app mobile</div>
+        <div class="project-company">SYSTALINK · Dakar</div>
+      </div>
+      <p class="project-desc">
+        Mission centrée sur l'analyse et l'amélioration des performances d'une application existante avec des résultats mesurables significatifs.
+      </p>
+      <div class="project-highlights">
+        <div class="highlight">+30% de gain en rapidité et fluidité mesuré</div>
+        <div class="highlight">Refactorisation complète du code legacy</div>
+        <div class="highlight">Réduction de la consommation de ressources</div>
+        <div class="highlight">Mise en place de bonnes pratiques durables</div>
+      </div>
+      <div class="project-footer">
+        <span class="tag">Flutter</span>
+        <span class="tag">Performance</span>
+        <span class="tag">Refactoring</span>
+        <span class="tag">CI/CD</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-tag-row">
+          <span class="project-type">Transport · Mobilité</span>
+          <span class="project-year">2023</span>
+        </div>
+        <div class="project-title">Application mobile de covoiturage</div>
+        <div class="project-company">TUKKIJAMM · Dakar</div>
+      </div>
+      <p class="project-desc">
+        Participation au développement d'une app de covoiturage complète, de la conception à la mise en production.
+      </p>
+      <div class="project-highlights">
+        <div class="highlight">Géolocalisation et réservation de trajets</div>
+        <div class="highlight">Création de profil et système d'évaluation</div>
+        <div class="highlight">Intégration API backend et optimisation</div>
+      </div>
+      <div class="project-footer">
+        <span class="tag">Flutter</span>
+        <span class="tag">Maps API</span>
+        <span class="tag">Firebase</span>
+        <span class="tag">REST API</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-tag-row">
+          <span class="project-type">Mentorat · Formation</span>
+          <span class="project-year">2023</span>
+        </div>
+        <div class="project-title">Transition Android → Flutter pour une équipe</div>
+        <div class="project-company">Atos · Dakar</div>
+      </div>
+      <p class="project-desc">
+        Rôle de mentor technique auprès de développeurs Android natifs pour leur transition vers Flutter, avec animation de sessions pratiques.
+      </p>
+      <div class="project-highlights">
+        <div class="highlight">Formation de développeurs Android natifs</div>
+        <div class="highlight">Standards de développement multiplateforme</div>
+        <div class="highlight">Code reviews et bonnes pratiques Flutter</div>
+      </div>
+      <div class="project-footer">
+        <span class="tag">Flutter</span>
+        <span class="tag">Mentorat</span>
+        <span class="tag">Leadership</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE TIMELINE -->
+<section id="experience" class="timeline-section">
+  <div class="section-header">
+    <span class="section-number">03 —</span>
+    <h2 class="section-title">Parcours</h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-period">Août 2025 – Aujourd'hui</div>
+      <div class="timeline-role">Développeur Mobile Flutter</div>
+      <div class="timeline-company">MAKEDA · Sénégal</div>
+      <div class="timeline-detail">App éducative de lecture pour enfants — développement fullstack, UI/UX adapté aux jeunes utilisateurs, publication en 2 mois.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-period">2024 – Aujourd'hui</div>
+      <div class="timeline-role">Développeur Mobile Flutter</div>
+      <div class="timeline-company">BluBox Link Courrier SARL · Dakar</div>
+      <div class="timeline-detail">Solutions de gestion sécurisée du courrier pour les secteurs bancaire, financier, assurantiel et public.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-period">2024 · 5 mois</div>
+      <div class="timeline-role">Développeur Mobile Flutter</div>
+      <div class="timeline-company">SYSTALINK · Dakar</div>
+      <div class="timeline-detail">Optimisation des performances (+30%), refactorisation et mise en place de bonnes pratiques.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-period">2023 · 9 mois</div>
+      <div class="timeline-role">Développeur Mobile Flutter</div>
+      <div class="timeline-company">Atos · Dakar</div>
+      <div class="timeline-detail">Mentorat d'une équipe Android, animation de formations Flutter, standards multiplateformes.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-period">2023 · 5 mois</div>
+      <div class="timeline-role">Stagiaire Développeur Mobile</div>
+      <div class="timeline-company">TUKKIJAMM · Dakar</div>
+      <div class="timeline-detail">Application de covoiturage — géolocalisation, réservation, intégration API.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-period">2018 – 2021</div>
+      <div class="timeline-role">Formation · Génie Informatique</div>
+      <div class="timeline-company">EFMI – École de Formation aux Métiers de l'Informatique</div>
+      <div class="timeline-detail">Formation en développement informatique avec spécialisation mobile.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="section-header" style="justify-content:center; text-align:center;">
+    <span class="section-number">04 —</span>
+    <h2 class="section-title">Travaillons ensemble</h2>
+  </div>
+  <div class="contact-card reveal">
+    <h3>Prêt pour votre prochain projet ?</h3>
+    <p>Je suis disponible en freelance et particulièrement passionné par les projets à impact — éducation, enfants, innovation sociale. Parlons-en.</p>
+    <div class="contact-links">
+      <a class="contact-link" href="tel:+221776794412">📞 +221 77 679 44 12</a>
+      <a class="contact-link" href="mailto:moushab17@gmail.com">✉️ moushab17@gmail.com</a>
+      <span class="contact-link">📍 Dakar, Sénégal</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Mouskhamb DIEYE</span>
+  <span>Flutter Developer · UI/UX · Dakar, Sénégal</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
